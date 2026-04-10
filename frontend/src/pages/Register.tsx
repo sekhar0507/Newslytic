@@ -67,23 +67,23 @@ export default function Register() {
     <div className="min-h-screen bg-[#0A0A0F] p-4 flex items-center justify-center">
       <form onSubmit={handleSubmit} className="w-full max-w-lg space-y-3">
         <h2 className="font-['Bebas_Neue',sans-serif] text-4xl tracking-[6px] text-[#FF6B35]">CREATE ACCOUNT</h2>
-        <input className="w-full p-3 bg-[#111118] border border-[#222]" placeholder="Full name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required />
-        <input className="w-full p-3 bg-[#111118] border border-[#222]" placeholder="Username" value={form.username} onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))} required />
+        <input className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" placeholder="Full name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} required />
+        <input className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" placeholder="Username" value={form.username} onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))} required />
         {usernameAvailable === false && <p className="text-xs text-red-400 font-mono">Username already taken</p>}
         {usernameAvailable === true && <p className="text-xs text-green-400 font-mono">Username available</p>}
-        <input className="w-full p-3 bg-[#111118] border border-[#222]" type="email" placeholder="Email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required />
-        <input className="w-full p-3 bg-[#111118] border border-[#222]" type="password" placeholder="Password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required />
-        <select className="w-full p-3 bg-[#111118] border border-[#222]" value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value, location_state: e.target.value }))}>
+        <input className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" type="email" placeholder="Email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required />
+        <input className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" type="password" placeholder="Password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required />
+        <select className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" value={form.state} onChange={(e) => setForm((f) => ({ ...f, state: e.target.value, location_state: e.target.value }))}>
           <option value="">Select state</option>
           {INDIAN_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <input className="w-full p-3 bg-[#111118] border border-[#222]" placeholder="City" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} />
-        <select className="w-full p-3 bg-[#111118] border border-[#222]" value={form.preferred_language} onChange={(e) => setForm((f) => ({ ...f, preferred_language: e.target.value }))}>
+        <input className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" placeholder="City" value={form.city} onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))} />
+        <select className="w-full p-3 bg-[#111118] border border-[#222] text-[#F0EDE8] outline-none focus:border-[#FF6B35]" value={form.preferred_language} onChange={(e) => setForm((f) => ({ ...f, preferred_language: e.target.value }))}>
           {SUPPORTED_LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.label}</option>)}
         </select>
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
-            <button key={cat} type="button" onClick={() => toggleCategory(cat)} className={`px-3 py-1 text-xs font-mono border ${form.preferred_categories.includes(cat) ? "border-[#FF6B35]" : "border-[#333]"}`}>
+            <button key={cat} type="button" onClick={() => toggleCategory(cat)} className={`px-3 py-1 text-xs font-mono border ${form.preferred_categories.includes(cat) ? "border-[#FF6B35] text-[#FF6B35]" : "border-[#333] text-[#888] hover:text-[#bbb]"}`}>
               {cat}
             </button>
           ))}

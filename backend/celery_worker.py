@@ -111,3 +111,61 @@ async def _async_fetch_and_process():
 
     logger.info("Pipeline complete: %d new articles stored.", inserted)
     client.close()
+
+@celery_app.task(name="celery_worker.fetch_local_news_task", bind=True)
+def fetch_local_news_task(self, state: str):
+    """Fetch location-specific news in the background."""
+    try:
+        asyncio.run(_async_fetch_local(state))
+    except Exception as exc:
+        logger.error("fetch_local_news_task failed for %s: %s", state, exc)
+
+async def _async_fetch_local(state: str):
+    from motor.motor_asyncio import AsyncIOMotorClient
+    from services.location_news import fetch_state_news
+    from services.summarizer import summarise
+    from services.classifier import classify
+    from utils.embeddings import embed_single, is_duplicate
+    from utils.preprocessing import preprocess
+
+    client = AsyncIOMotorClient(settings.MONGODB_URL)
+    db = client[settings.MONGODB_DB]
+    
+    raw = await fetch_state_news(state)
+    logger.info("Processing %d raw local articles for %s", len(raw), state)
+
+    existing_docs = await db["articles"].find({"embedding": {"$ne": None}}, {"embedding": 1}).sort("published_date", -1).limit(500).to_list(500)
+    existing_embeddings = [doc["embedding"] for doc in existing_docs]
+
+    inserted = 0
+    for article in raw:
+        if not article.get("title") or not article.get("content"):
+            continue
+        processed = preprocess(article["content"])
+        clean_text = processed["clean_text"]
+        
+        embedding = embed_single(article["title"] + " " + clean_text[:500])
+        if is_duplicate(embedding, existing_embeddings):
+            continue
+
+        category = classify(article["title"], clean_text)
+        summary = summarise(clean_text)
+
+        doc = {
+            **article,
+            "category": category,
+            "summary": summary,
+            "embedding": embedding,
+        }
+
+        result = await db["articles"].update_one(
+            {"url": article["url"]},
+            {"$setOnInsert": doc},
+            upsert=True,
+        )
+        existing_embeddings.append(embedding)
+        if result.upserted_id:
+            inserted += 1
+
+    logger.info("Local pipeline complete: %d new articles for %s", inserted, state)
+    client.close()

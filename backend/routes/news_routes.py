@@ -128,19 +128,11 @@ async def get_local_feed(
         {"region": state, "summary": {"$ne": None}}
     ).sort("published_date", -1).limit(50).to_list(50)
 
-    # If less than 5 local articles, fetch fresh ones
+    # If less than 3 local articles, dispatch a background task to fetch fresh ones
     if len(existing) < 3:
-        existing_embeddings = [
-            doc["embedding"] for doc in
-            await db["articles"].find({"embedding": {"$ne": None}}, {"embedding": 1})
-            .limit(500).to_list(500)
-        ]
-        raw = await fetch_state_news(state)
-        await _process_and_store(raw, db, existing_embeddings)
-
-        existing = await db["articles"].find(
-            {"region": {"$in": [state, "India"]}, "summary": {"$ne": None}}
-        ).sort("published_date", -1).limit(100).to_list(100)
+        from celery_worker import celery_app
+        logger.info(f"Triggering background fetch for {state} local news")
+        celery_app.send_task("celery_worker.fetch_local_news_task", args=[state])
 
     lang = language or user.get("preferred_language", "en")
     ranked = recommend(user, existing, top_n=limit)

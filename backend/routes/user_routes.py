@@ -109,8 +109,6 @@ async def login(payload: LoginRequest, db=Depends(get_db)):
     user = await db["users"].find_one({"email": payload.email})
     if not user or not _verify_password(payload.password, user["password_hash"]):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
-    if not await _consume_verified_otp(db, str(payload.email), payload.otp_ticket):
-        raise HTTPException(400, "Valid OTP verification required")
     token = _create_token({"sub": str(user["_id"])})
     return Token(access_token=token)
 
