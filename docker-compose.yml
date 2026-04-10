@@ -1,0 +1,60 @@
+version: "3.9"
+
+services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongodb
+      - redis
+    volumes:
+      - audio_files:/app/audio_files
+
+  celery_worker:
+    build: ./backend
+    command: celery -A celery_worker worker --loglevel=info
+    restart: unless-stopped
+    env_file: ./backend/.env
+    depends_on:
+      - redis
+      - mongodb
+    volumes:
+      - audio_files:/app/audio_files
+
+  celery_beat:
+    build: ./backend
+    command: celery -A celery_worker beat --loglevel=info
+    restart: unless-stopped
+    env_file: ./backend/.env
+    depends_on:
+      - redis
+      - mongodb
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
+  audio_files:
