@@ -17,12 +17,8 @@ export default function Register() {
     city: "",
     location_state: "",
     location_country: "India",
-    otp: "",
   });
   const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpTicket, setOtpTicket] = useState("");
-  const [timer, setTimer] = useState(0);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -42,11 +38,7 @@ export default function Register() {
     return () => clearTimeout(id);
   }, [form.username]);
 
-  useEffect(() => {
-    if (!timer) return;
-    const id = setInterval(() => setTimer((t) => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(id);
-  }, [timer]);
+
 
   const toggleCategory = (cat: string) => {
     setForm((f) => ({
@@ -62,17 +54,8 @@ export default function Register() {
     setError("");
     setLoading(true);
     try {
-      if (!otpSent) {
-        const response = await authApi.sendOtp(form.email);
-        setOtpSent(true);
-        setTimer(response.expires_in_seconds);
-      } else if (!otpTicket) {
-        const verify = await authApi.verifyOtp(form.email, form.otp);
-        setOtpTicket(verify.otp_ticket);
-      } else {
-        await authApi.register({ ...form, otp_ticket: otpTicket });
-        navigate("/login");
-      }
+      await authApi.register({ ...form, otp_ticket: "" });
+      navigate("/login");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -105,15 +88,9 @@ export default function Register() {
             </button>
           ))}
         </div>
-        {otpSent && (
-          <>
-            <input className="w-full p-3 bg-[#111118] border border-[#222]" placeholder="Enter OTP" value={form.otp} onChange={(e) => setForm((f) => ({ ...f, otp: e.target.value }))} />
-            <p className="text-xs text-[#888] font-mono">{timer > 0 ? `OTP expires in ${timer}s` : "OTP expired. Submit to resend."}</p>
-          </>
-        )}
         {error && <p className="text-red-400 text-sm font-mono">{error}</p>}
         <button disabled={loading || usernameAvailable === false} className="w-full p-3 bg-[#FF6B35] text-black font-['Bebas_Neue',sans-serif] tracking-[3px]">
-          {loading ? "..." : !otpSent ? "SEND OTP" : !otpTicket ? "VERIFY OTP" : "REGISTER"}
+          {loading ? "..." : "REGISTER"}
         </button>
         <p className="text-center text-xs text-[#888] font-mono">Already have an account? <Link to="/login" className="text-[#FF6B35]">Login</Link></p>
       </form>

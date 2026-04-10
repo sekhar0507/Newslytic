@@ -85,8 +85,7 @@ async def register(payload: UserCreate, db=Depends(get_db)):
         raise HTTPException(400, "Username already taken")
     if not _is_valid_username(payload.username):
         raise HTTPException(400, "Username must be 3-30 chars and use only letters, numbers, underscore")
-    if not await _consume_verified_otp(db, str(payload.email), payload.otp_ticket):
-        raise HTTPException(400, "Valid OTP verification required")
+
     doc = {
         "name": payload.name,
         "username": payload.username,
